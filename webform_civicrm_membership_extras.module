@@ -973,20 +973,13 @@ function _webform_civicrm_membership_extras_merge_membership_dates_by_membership
  * @param array $membershipNamesAndKeysMap
  */
 function _webform_civicrm_membership_extras_get_membership_dates(&$form, &$form_state, $membershipTypes, $membershipNamesAndKeysMap) {
+  // Read the processed form values, so the fee uses the same dates the
+  // membership is saved with (a hidden "value" date keeps its set value).
   $membership_dates_added = [
-    'start_date' => _webform_civicrm_membership_extras_get_membership_dates_from_form_by_name($form, $form_state, 'start_date'),
-    'end_date' => _webform_civicrm_membership_extras_get_membership_dates_from_form_by_name($form, $form_state, 'end_date'),
-    'join_date' => _webform_civicrm_membership_extras_get_membership_dates_from_form_by_name($form, $form_state, 'join_date'),
+    'start_date' => _webform_civicrm_membership_extras_get_membership_dates_from_form_by_name($form, $form_state, 'start_date', 'values'),
+    'end_date' => _webform_civicrm_membership_extras_get_membership_dates_from_form_by_name($form, $form_state, 'end_date', 'values'),
+    'join_date' => _webform_civicrm_membership_extras_get_membership_dates_from_form_by_name($form, $form_state, 'join_date', 'values'),
   ];
-
-  // if the value is not present within the submitted form input, try to see
-  // if it has a default value and use it. This is needed when the date
-  // input is marked as "private" or "hidden" field with a default value.
-  foreach ($membership_dates_added as $membershipDateKey => $membershipDateValue) {
-    if (empty($membershipDateValue)) {
-      $membership_dates_added[$membershipDateKey] = _webform_civicrm_membership_extras_get_membership_dates_from_form_by_name($form, $form_state, $membershipDateKey, 'values');
-    }
-  }
 
   $membership_dates_added =
     _webform_civicrm_membership_extras_merge_membership_dates_by_membership_form_key($membership_dates_added, $membershipNamesAndKeysMap);
